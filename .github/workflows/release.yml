@@ -1,0 +1,62 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: 校验 → 测试 → 构建 → GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 标签与 VERSION 一致校验
+        run: |
+          VER="$(tr -d '\r\n' < VERSION)"
+          if [ "v$VER" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::标签 ${GITHUB_REF_NAME} 与 VERSION=v$VER 不一致，拒绝发布"
+            exit 1
+          fi
+          echo "版本一致：v$VER"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: qwenwork/canvas/mw749nb404jchhte/react-vite/package-lock.json
+
+      - name: 安装依赖
+        working-directory: qwenwork/canvas/mw749nb404jchhte/react-vite
+        run: npm ci
+
+      - name: 单元测试
+        working-directory: qwenwork/canvas/mw749nb404jchhte/react-vite
+        run: npm test
+
+      - name: 构建
+        working-directory: qwenwork/canvas/mw749nb404jchhte/react-vite
+        run: npm run build
+
+      - name: 打包构建产物
+        run: |
+          cd qwenwork/canvas/mw749nb404jchhte/react-vite/dist
+          tar -czf "${GITHUB_WORKSPACE}/ltspice-model-builder-${GITHUB_REF_NAME}.tar.gz" .
+          cd "${GITHUB_WORKSPACE}"
+          ls -l "ltspice-model-builder-${GITHUB_REF_NAME}.tar.gz"
+          sha256sum "ltspice-model-builder-${GITHUB_REF_NAME}.tar.gz" > "ltspice-model-builder-${GITHUB_REF_NAME}.tar.gz.sha256"
+
+      - name: 创建 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            "ltspice-model-builder-${GITHUB_REF_NAME}.tar.gz" \
+            "ltspice-model-builder-${GITHUB_REF_NAME}.tar.gz.sha256" \
+            --title "LTspice 模型构建器 ${GITHUB_REF_NAME}" \
+            --generate-notes

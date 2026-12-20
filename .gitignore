@@ -1,0 +1,21 @@
+# ── 依赖与构建产物 ──
+node_modules/
+dist/
+.vite/
+
+# ── 本地部署与运维资料（含服务器地址 / 口令 / 私钥，绝不入库）──
+/deploy.sh
+/部署记录.md
+/网站部署信息表.txt
+/.deploy-artifacts/
+/.workbuddy/
+/*.miora
+/debug.log
+
+# ── 线上快照（部署时由构建产物同步生成）──
+/site/
+
+# ── 旧原型 / 编辑器元数据 ──
+/qwenwork/canvas/mw749nb404jchhte/spice-builder-planA/
+/qwenwork/canvas/mw749nb404jchhte/.canvas-meta.json
+/qwenwork/canvas/mw749nb404jchhte/assets/

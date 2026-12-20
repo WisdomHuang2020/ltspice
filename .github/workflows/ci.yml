@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 单元测试 + 构建
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: qwenwork/canvas/mw749nb404jchhte/react-vite
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: qwenwork/canvas/mw749nb404jchhte/react-vite/package-lock.json
+
+      - name: 版本四处一致校验
+        working-directory: .
+        run: |
+          VER="$(tr -d '\r\n' < VERSION)"
+          PKG="$(node -p "require('./qwenwork/canvas/mw749nb404jchhte/react-vite/package.json').version")"
+          CFG="$(sed -n 's/.*export const VERSION = "\([^"]*\)".*/\1/p' qwenwork/canvas/mw749nb404jchhte/react-vite/src/lib/siteConfig.js)"
+          echo "VERSION=$VER package=$PKG siteConfig=$CFG"
+          [ "$VER" = "$PKG" ] && [ "$VER" = "$CFG" ]
+
+      - run: npm ci
+
+      - run: npm test
+
+      - run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: qwenwork/canvas/mw749nb404jchhte/react-vite/dist
+          retention-days: 7

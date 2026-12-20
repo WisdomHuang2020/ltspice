@@ -73,6 +73,7 @@ qwenwork/canvas/mw749nb404jchhte/react-vite/
 ## 版本管理与发版约定
 
 - **版本号单一来源**：根目录 `VERSION` 与 `react-vite/package.json`、`package-lock.json`、`src/lib/siteConfig.js` 的 `VERSION` 四处必须一致，CI 与发布流程均会校验。
+- **仓库对象格式**：本仓库使用 Git **SHA-256** 对象格式；工作流已设置 `GIT_DEFAULT_HASH=sha256` 以兼容 `actions/checkout`，克隆请使用 Git ≥ 2.42（GitHub 2026-12 起公开预览的 SHA-256 仓库，普通 clone 会自动匹配格式）。
 - **分支模型**：`main` 保持可构建可测试；功能与修复走短分支 / PR，CI 通过后合并。
 - **发布流程**：更新四处版本号与 `RELEASE_NOTES.md` → 提交 → 打附注标签 `vX.Y.Z` 并推送；标签触发 `Release` 工作流自动校验版本一致、跑测试与构建、生成构建产物包并创建 GitHub Release。
 - **发布记录**：线上部署细节见私有运维记录（不入库）；公开变更以 [GitHub Releases](https://github.com/WisdomHuang2020/ltspice/releases) 与 `RELEASE_NOTES.md` 为准。

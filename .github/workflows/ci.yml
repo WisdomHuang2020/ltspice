@@ -17,6 +17,9 @@ jobs:
   test:
     name: 单元测试 + 构建
     runs-on: ubuntu-latest
+    env:
+      # 本仓库为 SHA-256 对象格式（GitHub 2026-12 公开预览）；actions/checkout 需此变量才能按提交抓取
+      GIT_DEFAULT_HASH: sha256
     defaults:
       run:
         working-directory: qwenwork/canvas/mw749nb404jchhte/react-vite
@@ -29,7 +32,7 @@ jobs:
           cache: npm
           cache-dependency-path: qwenwork/canvas/mw749nb404jchhte/react-vite/package-lock.json
 
-      - name: 版本四处一致校验
+      - name: 版本一致校验（VERSION / package / siteConfig）
         working-directory: .
         run: |
           VER="$(tr -d '\r\n' < VERSION)"

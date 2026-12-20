@@ -11,6 +11,9 @@ jobs:
   release:
     name: 校验 → 测试 → 构建 → GitHub Release
     runs-on: ubuntu-latest
+    env:
+      # 本仓库为 SHA-256 对象格式（GitHub 2026-12 公开预览）；actions/checkout 需此变量才能按提交抓取
+      GIT_DEFAULT_HASH: sha256
     steps:
       - uses: actions/checkout@v4
         with:
